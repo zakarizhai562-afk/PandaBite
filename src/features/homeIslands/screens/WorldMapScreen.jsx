@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { useBackgroundMusic } from '../../../core/audio/useBackgroundMusic';
 import MapBackground from '../components/worldMap/MapBackground';
 import LeafLayer from '../components/worldMap/LeafLayer';
 import WaterEffects from '../components/worldMap/WaterEffects';
@@ -11,6 +12,7 @@ import { islands } from '../data/islandsConfig';
 // intact, as a fallback (see AppRouter.jsx).
 export default function WorldMapScreen() {
   const navigate = useNavigate();
+  useBackgroundMusic();
 
   return (
     <div className="wm-screen">

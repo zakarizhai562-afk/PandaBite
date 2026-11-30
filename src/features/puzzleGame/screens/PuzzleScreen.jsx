@@ -292,13 +292,20 @@ export default function PuzzleScreen() {
   }, [handleTogglePause]);
 
   useEffect(() => {
+    // The shared track is already unlocked by the /home gesture, so it should
+    // resume immediately here instead of waiting for a puzzle interaction.
+    // If this page was opened directly (no gesture yet) the attempt is
+    // retried by handleFirstInteraction below.
+    audio.startBgmOnce();
+
     return () => {
       if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
       if (hintTimerRef.current) clearTimeout(hintTimerRef.current);
+      audio.pauseBgm();
     };
-  }, []);
+  }, [audio]);
 
-  // Browsers block audio before a user gesture -- start music on the first tap/click.
+  // Browsers block audio before a user gesture -- retry music on the first tap/click.
   const handleFirstInteraction = useCallback(() => {
     audio.startBgmOnce();
   }, [audio]);

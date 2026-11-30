@@ -4,8 +4,14 @@
 // autoplay before a user gesture must never crash the game -- every call
 // here is wrapped so playback failures are silently ignored, same as the
 // Python version's `except pygame.error: return None` fallback.
+//
+// BGM is delegated to the shared app-wide track (core/audio/backgroundMusic)
+// so the music that starts on /home keeps playing uninterrupted on /puzzle
+// instead of waiting for a puzzle interaction -- and so the two screens never
+// play two copies of bgm.wav at the same time.
+import { pauseBackgroundMusic, startBackgroundMusic } from '../../../core/audio/backgroundMusic';
+
 const SOUNDS_BASE = '/puzzle-classic/sounds';
-const BGM_VOLUME = 0.5;
 const SFX_VOLUME = 0.7;
 
 function createAudio(filename, { loop = false, volume = SFX_VOLUME } = {}) {
@@ -33,27 +39,29 @@ function safePlay(audio) {
 }
 
 export function createAudioController() {
-  const bgm = createAudio('bgm.wav', { loop: true, volume: BGM_VOLUME });
   const sfxCorrect = createAudio('catch_correct.wav');
   const sfxWrong = createAudio('catch_wrong.wav');
   const sfxLevelComplete = createAudio('level_complete.wav');
   const sfxClick = createAudio('click.wav');
 
+  // Only becomes true once the shared track has actually started playing, so
+  // a blocked autoplay attempt can still be retried on the next gesture.
   let bgmStarted = false;
 
   return {
-    // Call on the first user gesture (browsers block audio before one).
-    // Safe to call repeatedly -- only actually starts playback once.
+    // Safe to call repeatedly: the shared BGM either keeps playing or is
+    // retried, and the flag is only latched on a successful start.
     startBgmOnce() {
-      if (bgmStarted || !bgm) return;
-      bgmStarted = true;
-      safePlay(bgm);
+      if (bgmStarted) return;
+      startBackgroundMusic().then((playing) => {
+        if (playing) bgmStarted = true;
+      });
     },
     pauseBgm() {
-      if (bgm && !bgm.paused) bgm.pause();
+      pauseBackgroundMusic();
     },
     resumeBgm() {
-      if (bgmStarted) safePlay(bgm);
+      if (bgmStarted) startBackgroundMusic();
     },
     playCorrect: () => safePlay(sfxCorrect),
     playWrong: () => safePlay(sfxWrong),

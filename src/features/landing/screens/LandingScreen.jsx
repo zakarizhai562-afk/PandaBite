@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { startBackgroundMusic } from '../../../core/audio/backgroundMusic';
 import { getItem } from '../../../core/utils/storage';
 
 export default function LandingScreen() {
@@ -7,6 +8,9 @@ export default function LandingScreen() {
   const [imgError, setImgError] = useState(false);
 
   const handleStart = useCallback(() => {
+    // Starting from this click satisfies the browser's autoplay policy, so the
+    // music is already playing by the time the World Map appears.
+    startBackgroundMusic();
     navigate('/home');
   }, [navigate]);
 
